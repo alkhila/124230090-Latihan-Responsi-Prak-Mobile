@@ -57,6 +57,15 @@ class _LoginViewState extends State<LoginView> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          Text(
+                            'Login Account',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
+                              color: Theme.of(context).primaryColor,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
                           if (error != null)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 16),
@@ -142,7 +151,7 @@ class _LoginViewState extends State<LoginView> {
                           const SizedBox(height: 10),
                           TextButton(
                             child: Text(
-                              'Register',
+                              'Belum punya akun? Register',
                               style: TextStyle(
                                   color: Theme.of(context).primaryColor,
                                   fontWeight: FontWeight.w600),

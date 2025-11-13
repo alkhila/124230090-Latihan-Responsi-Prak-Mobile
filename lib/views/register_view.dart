@@ -11,20 +11,29 @@ class RegisterView extends StatefulWidget {
 
 class _RegisterViewState extends State<RegisterView> {
   final _formKey = GlobalKey<FormState>();
+  // Gunakan Controller untuk mengakses nilai password saat validasi repassword
+  final TextEditingController _passwordController = TextEditingController();
+
   String username = '';
   String password = '';
+  String repassword = ''; // Variabel baru untuk confirm password
   bool loading = false;
   String? msg;
+
+  @override
+  void dispose() {
+    _passwordController.dispose(); // Wajib dispose controller
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final auth = Provider.of<AuthController>(context, listen: false);
 
-    // Dihilangkan AppBar untuk mencocokkan tampilan LoginView
+    // UI Mirip LoginView
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
-          // Background gradient dari LoginView
           gradient: LinearGradient(
             colors: [Colors.indigo.withOpacity(0.1), Colors.white],
             begin: Alignment.topLeft,
@@ -74,6 +83,7 @@ class _RegisterViewState extends State<RegisterView> {
                                       color: Colors.red,
                                       fontWeight: FontWeight.w500)),
                             ),
+                          // Username
                           TextFormField(
                             decoration: InputDecoration(
                               labelText: 'Username',
@@ -89,7 +99,10 @@ class _RegisterViewState extends State<RegisterView> {
                                 (v == null || v.isEmpty) ? 'required' : null,
                           ),
                           const SizedBox(height: 16),
+                          // Password
                           TextFormField(
+                            controller:
+                                _passwordController, // Digunakan untuk perbandingan
                             decoration: InputDecoration(
                               labelText: 'Password',
                               border: OutlineInputBorder(
@@ -102,6 +115,30 @@ class _RegisterViewState extends State<RegisterView> {
                             onSaved: (v) => password = v ?? '',
                             validator: (v) =>
                                 (v == null || v.isEmpty) ? 'required' : null,
+                          ),
+                          const SizedBox(height: 16),
+                          // Confirm Password (BARU)
+                          TextFormField(
+                            decoration: InputDecoration(
+                              labelText: 'Confirm Password',
+                              border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8)),
+                              prefixIcon: const Icon(Icons.lock_open_outlined),
+                              contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 12, horizontal: 16),
+                            ),
+                            obscureText: true,
+                            onSaved: (v) => repassword = v ?? '',
+                            validator: (v) {
+                              if (v == null || v.isEmpty) {
+                                return 'required';
+                              }
+                              // Logika Validasi Kecocokan
+                              if (v != _passwordController.text) {
+                                return 'Passwords do not match';
+                              }
+                              return null;
+                            },
                           ),
                           const SizedBox(height: 24),
                           SizedBox(
@@ -125,14 +162,19 @@ class _RegisterViewState extends State<RegisterView> {
                                           fontWeight: FontWeight.bold)),
                               onPressed: () async {
                                 final f = _formKey.currentState!;
-                                if (!f.validate()) return;
+                                if (!f.validate())
+                                  return; // Validasi akan mencakup kecocokan password
                                 f.save();
+
                                 setState(() {
                                   loading = true;
                                   msg = null;
                                 });
+
+                                // Panggil register dengan password utama
                                 final ok =
                                     await auth.register(username, password);
+
                                 setState(() {
                                   loading = false;
                                 });
@@ -141,7 +183,6 @@ class _RegisterViewState extends State<RegisterView> {
                                       const SnackBar(
                                           content: Text(
                                               'Registered. Please login.')));
-                                  // Navigasi kembali ke LoginView
                                   Navigator.of(context).pop();
                                 } else {
                                   setState(() {
@@ -152,10 +193,9 @@ class _RegisterViewState extends State<RegisterView> {
                             ),
                           ),
                           const SizedBox(height: 10),
-                          // Tombol kembali manual
                           TextButton(
                             child: Text(
-                              'Back to Login',
+                              'Sudah punya akun?Login',
                               style: TextStyle(
                                   color: Theme.of(context).primaryColor,
                                   fontWeight: FontWeight.w600),
