@@ -8,6 +8,10 @@ import 'controllers/anime_controller.dart';
 import 'views/login_view.dart';
 import 'views/home_view.dart';
 
+// Deklarasi RouteObserver global
+final RouteObserver<ModalRoute<void>> routeObserver =
+    RouteObserver<ModalRoute<void>>();
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
@@ -30,18 +34,30 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         title: 'Anime App',
         theme: ThemeData(
-          primarySwatch: Colors.indigo,
-        ),
+            primarySwatch: Colors.indigo,
+            useMaterial3: true,
+            appBarTheme: const AppBarTheme(
+                centerTitle: false,
+                elevation: 0,
+                iconTheme: IconThemeData(color: Colors.black87),
+                titleTextStyle: TextStyle(
+                    color: Colors.black87,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600))),
+        // Daftarkan RouteObserver ke navigatorObservers
+        navigatorObservers: [routeObserver],
+
         home: FutureBuilder<SharedPreferences>(
           future: _prefs,
           builder: (context, snapshot) {
-            if (!snapshot.hasData) return CircularProgressIndicator();
+            if (!snapshot.hasData)
+              return const Center(child: CircularProgressIndicator());
             final prefs = snapshot.data!;
             final username = prefs.getString('session_username');
             if (username != null && username.isNotEmpty) {
-              return HomeView();
+              return const HomeView();
             } else {
-              return LoginView();
+              return const LoginView();
             }
           },
         ),

@@ -9,7 +9,14 @@ class AuthController extends ChangeNotifier {
   Future<bool> register(String username, String password) async {
     final exists = _service.getUser(username);
     if (exists != null) return false;
-    final u = User(username: username, password: password, name: 'Your Name', nim: '000000');
+
+    // Dihapus hardcode name, nim, dan photoPath. Nilainya menjadi null.
+    final u = User(
+        username: username,
+        password: password,
+        name: null,
+        nim: null,
+        photoPath: null);
     await _service.register(u);
     return true;
   }

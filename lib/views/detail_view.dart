@@ -23,14 +23,25 @@ class _DetailViewState extends State<DetailView> {
 
   void _check() async {
     final r = await _fav.isFavorite(widget.anime.malId);
-    setState(() { isFav = r; loading = false; });
+    if (mounted) {
+      setState(() {
+        isFav = r;
+        loading = false;
+      });
+    }
   }
 
   void _toggle() async {
     await _fav.toggleFavorite(widget.anime.malId);
     final r = await _fav.isFavorite(widget.anime.malId);
-    setState(() { isFav = r; });
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isFav ? 'Added to favorites' : 'Removed from favorites')));
+    if (mounted) {
+      setState(() {
+        isFav = r;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content:
+              Text(isFav ? 'Added to favorites' : 'Removed from favorites')));
+    }
   }
 
   @override
@@ -38,38 +49,100 @@ class _DetailViewState extends State<DetailView> {
     final a = widget.anime;
     return Scaffold(
       appBar: AppBar(
-        leading: BackButton(),
+        leading: const BackButton(),
         title: Text(a.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        elevation: 1,
         actions: [
           IconButton(
-            icon: loading ? CircularProgressIndicator(color: Colors.white) : Icon(isFav ? Icons.favorite : Icons.favorite_border),
+            icon: loading
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                        color: Theme.of(context).primaryColor, strokeWidth: 2),
+                  )
+                : Icon(isFav ? Icons.favorite : Icons.favorite_border,
+                    color: isFav ? Colors.pinkAccent : null),
             onPressed: loading ? null : _toggle,
           )
         ],
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(child: Image.network(a.imageUrl, height: 300, fit: BoxFit.cover, errorBuilder: (_,__,___)=>Container(height:300,color:Colors.grey))),
-            SizedBox(height: 12),
+            Center(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16.0),
+                child: Image.network(
+                  a.imageUrl,
+                  height: 350,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    height: 350,
+                    width: double.infinity,
+                    color: Colors.grey[300],
+                    child: const Center(
+                        child: Icon(Icons.image_not_supported,
+                            size: 50, color: Colors.grey)),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(child: Text(a.title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold))),
-                SizedBox(width: 8),
-                Column(
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        a.title,
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w900,
+                          color: Colors.indigo[900],
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text('Anime TV Series',
+                          style: TextStyle(fontSize: 14, color: Colors.grey)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // Rating (Revisi 3: Bintang kuning dan skor)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Icon(Icons.star, color: Colors.orange),
-                    Text(a.score.toString()),
+                    const Icon(Icons.star, color: Colors.amber, size: 24),
+                    const SizedBox(width: 4),
+                    Text(
+                      a.score.toString(),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    ),
                   ],
                 )
               ],
             ),
-            SizedBox(height: 12),
-            Text('Synopsis', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            SizedBox(height: 8),
-            Text(a.synopsis.isEmpty ? 'No synopsis available.' : a.synopsis),
+            const SizedBox(height: 20),
+            Divider(color: Colors.grey[300]),
+            const SizedBox(height: 12),
+            Text('Synopsis',
+                style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).primaryColor)),
+            const SizedBox(height: 8),
+            Text(
+              a.synopsis.isEmpty ? 'No synopsis available.' : a.synopsis,
+              style: const TextStyle(fontSize: 16, height: 1.5),
+            ),
           ],
         ),
       ),
