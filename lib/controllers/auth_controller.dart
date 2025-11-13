@@ -10,13 +10,11 @@ class AuthController extends ChangeNotifier {
     final exists = _service.getUser(username);
     if (exists != null) return false;
 
-    // Dihapus hardcode name, nim, dan photoPath. Nilainya menjadi null.
+    // Pembuatan objek User disederhanakan (tanpa name, nim, photoPath)
     final u = User(
-        username: username,
-        password: password,
-        name: null,
-        nim: null,
-        photoPath: null);
+      username: username,
+      password: password,
+    );
     await _service.register(u);
     return true;
   }

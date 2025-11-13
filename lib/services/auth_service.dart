@@ -5,13 +5,11 @@ class AuthService {
   final Box _box = Hive.box('users');
 
   Future<void> register(User user) async {
-    // store by username
-    await _box.put(user.username, user.toJson());
+    await _box.put(user.username, user);
   }
 
   User? getUser(String username) {
-    final data = _box.get(username);
-    if (data == null) return null;
-    return User.fromJson(Map<String, dynamic>.from(data));
+    final dynamic data = _box.get(username);
+    return data is User ? data : null;
   }
 }

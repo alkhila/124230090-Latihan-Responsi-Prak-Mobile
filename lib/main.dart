@@ -7,6 +7,7 @@ import 'controllers/auth_controller.dart';
 import 'controllers/anime_controller.dart';
 import 'views/login_view.dart';
 import 'views/home_view.dart';
+import 'models/user_model.dart';
 
 // Deklarasi RouteObserver global
 final RouteObserver<ModalRoute<void>> routeObserver =
@@ -15,7 +16,13 @@ final RouteObserver<ModalRoute<void>> routeObserver =
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
-  await Hive.openBox('users'); // store user objects (simple)
+
+  // Daftarkan TypeAdapter
+  if (!Hive.isAdapterRegistered(0)) {
+    Hive.registerAdapter(UserAdapter());
+  }
+
+  await Hive.openBox('users');
   runApp(MyApp());
 }
 
@@ -44,7 +51,7 @@ class MyApp extends StatelessWidget {
                     color: Colors.black87,
                     fontSize: 20,
                     fontWeight: FontWeight.w600))),
-        // Daftarkan RouteObserver ke navigatorObservers
+        // Daftarkan RouteObserver
         navigatorObservers: [routeObserver],
 
         home: FutureBuilder<SharedPreferences>(
