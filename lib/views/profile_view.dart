@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../controllers/auth_controller.dart';
 import 'login_view.dart';
-// Menghapus impor: import '../models/user_model.dart'; import '../services/auth_service.dart';
 
 class ProfileView extends StatefulWidget {
   const ProfileView({Key? key}) : super(key: key);
@@ -12,7 +11,6 @@ class ProfileView extends StatefulWidget {
 }
 
 class _ProfileViewState extends State<ProfileView> {
-  // Hanya perlu menyimpan username dari session
   String username = '';
 
   @override
@@ -27,7 +25,6 @@ class _ProfileViewState extends State<ProfileView> {
 
     if (mounted) {
       setState(() {
-        // HANYA ambil username dari session
         username = currentUsername ?? '';
       });
     }
@@ -44,19 +41,27 @@ class _ProfileViewState extends State<ProfileView> {
   }
 
   Widget _buildInfoRow(String label, String value, IconData icon) {
+    final Color primaryColor = Theme.of(context).primaryColor;
+    final Color textColor =
+        Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
         children: [
-          Icon(icon, color: Colors.indigo, size: 20),
+          Icon(icon, color: primaryColor, size: 20),
           const SizedBox(width: 12),
-          Text('$label:',
-              style:
-                  const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+          Text(
+            '$label:',
+            style: TextStyle(
+                fontWeight: FontWeight.w600, fontSize: 16, color: textColor),
+          ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(value,
-                style: const TextStyle(fontSize: 16, color: Colors.black87)),
+            child: Text(
+              value,
+              style: const TextStyle(fontSize: 16, color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -65,6 +70,11 @@ class _ProfileViewState extends State<ProfileView> {
 
   @override
   Widget build(BuildContext context) {
+    final Color primaryColor = Theme.of(context).primaryColor;
+    final Color softGrey = Colors.grey[400]!;
+
+    final Color cardColor = Colors.white.withOpacity(0.05);
+
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -73,50 +83,48 @@ class _ProfileViewState extends State<ProfileView> {
           children: [
             Card(
               elevation: 8,
+              color: cardColor,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20)),
               child: Padding(
                 padding: const EdgeInsets.all(32.0),
                 child: Column(
                   children: [
-                    // TAMPILKAN FOTO DARI ASSET (HARDCODED)
                     CircleAvatar(
                       radius: 50,
-                      backgroundColor:
-                          Theme.of(context).primaryColor.withOpacity(0.1),
+                      backgroundColor: primaryColor.withOpacity(0.1),
                       child: ClipOval(
                         child: Image.asset(
-                          '../../assets/images/alza.jpg',
+                          'assets/images/alza.jpg',
                           width: 100,
                           height: 100,
                           fit: BoxFit.cover,
-                          // Fallback jika gambar tidak ditemukan
-                          errorBuilder: (_, __, ___) => Icon(Icons.person,
-                              size: 60, color: Theme.of(context).primaryColor),
+                          errorBuilder: (_, __, ___) =>
+                              Icon(Icons.person, size: 60, color: primaryColor),
                         ),
                       ),
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Alkhila Syadza Fariha', // HARDCODED NAMA
+                      'Alkhila Syadza Fariha',
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
-                        color: Colors.indigo[800],
+                        color: primaryColor,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'NIM: 124230090', // HARDCODED NIM
-                      style: const TextStyle(fontSize: 16, color: Colors.grey),
+                      'NIM: 124230090',
+                      style: TextStyle(fontSize: 16, color: softGrey),
                     ),
                     const SizedBox(height: 24),
-                    Divider(color: Colors.grey[300]),
+                    Divider(color: Colors.grey[700]),
                     const SizedBox(height: 16),
                     _buildInfoRow(
-                        'Username',
+                        'Logged in as',
                         username.isEmpty ? 'Loading...' : username,
-                        Icons.person_outline), // Mengambil dari session
+                        Icons.person_outline),
                     const SizedBox(height: 32),
                     SizedBox(
                       width: double.infinity,

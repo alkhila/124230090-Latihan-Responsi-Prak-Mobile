@@ -21,12 +21,30 @@ class _LoginViewState extends State<LoginView> {
   @override
   Widget build(BuildContext context) {
     final auth = Provider.of<AuthController>(context, listen: false);
+
+    final Color primaryColor = Theme.of(context).primaryColor;
+    final Color darkBgColor = Theme.of(context).scaffoldBackgroundColor;
+    final Color textColor =
+        Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white;
+
+    final InputBorder focusedBorderStyle = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: primaryColor, width: 2),
+    );
+    final InputBorder enabledBorderStyle = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: textColor.withOpacity(0.3), width: 1),
+    );
+    final InputBorder errorBorderStyle = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: Colors.red, width: 2),
+    );
+
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            // Perbaikan: Menggunakan withOpacity
-            colors: [Colors.indigo.withOpacity(0.1), Colors.white],
+            colors: [primaryColor.withOpacity(0.1), darkBgColor],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -42,7 +60,7 @@ class _LoginViewState extends State<LoginView> {
                   style: TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.w900,
-                    color: Theme.of(context).primaryColor,
+                    color: primaryColor,
                   ),
                 ),
                 const SizedBox(height: 40),
@@ -57,32 +75,29 @@ class _LoginViewState extends State<LoginView> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            'Login Account',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
-                              color: Theme.of(context).primaryColor,
-                            ),
-                          ),
-                          const SizedBox(height: 24),
                           if (error != null)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 16),
                               child: Text(error!,
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                       color: Colors.red,
-                                      fontWeight: FontWeight
-                                          .w500)), // Perbaikan: Menggunakan Colors.red
+                                      fontWeight: FontWeight.w500)),
                             ),
                           TextFormField(
+                            style: TextStyle(color: textColor),
                             decoration: InputDecoration(
                               labelText: 'Username',
-                              border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8)),
-                              prefixIcon: const Icon(Icons.person_outline),
+                              labelStyle:
+                                  TextStyle(color: textColor.withOpacity(0.7)),
+                              prefixIcon: Icon(Icons.person_outline,
+                                  color: textColor.withOpacity(0.7)),
                               contentPadding: const EdgeInsets.symmetric(
                                   vertical: 12, horizontal: 16),
+                              border: enabledBorderStyle,
+                              enabledBorder: enabledBorderStyle,
+                              focusedBorder: focusedBorderStyle,
+                              errorBorder: errorBorderStyle,
+                              focusedErrorBorder: errorBorderStyle,
                             ),
                             onSaved: (v) => username = v ?? '',
                             validator: (v) =>
@@ -90,13 +105,20 @@ class _LoginViewState extends State<LoginView> {
                           ),
                           const SizedBox(height: 16),
                           TextFormField(
+                            style: TextStyle(color: textColor),
                             decoration: InputDecoration(
                               labelText: 'Password',
-                              border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8)),
-                              prefixIcon: const Icon(Icons.lock_outline),
+                              labelStyle:
+                                  TextStyle(color: textColor.withOpacity(0.7)),
+                              prefixIcon: Icon(Icons.lock_outline,
+                                  color: textColor.withOpacity(0.7)),
                               contentPadding: const EdgeInsets.symmetric(
                                   vertical: 12, horizontal: 16),
+                              border: enabledBorderStyle,
+                              enabledBorder: enabledBorderStyle,
+                              focusedBorder: focusedBorderStyle,
+                              errorBorder: errorBorderStyle,
+                              focusedErrorBorder: errorBorderStyle,
                             ),
                             obscureText: true,
                             onSaved: (v) => password = v ?? '',
@@ -107,15 +129,6 @@ class _LoginViewState extends State<LoginView> {
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Theme.of(context).primaryColor,
-                                foregroundColor: Colors.white,
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 14),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8)),
-                                elevation: 5,
-                              ),
                               child: loading
                                   ? const CircularProgressIndicator(
                                       color: Colors.white, strokeWidth: 2)
@@ -150,12 +163,8 @@ class _LoginViewState extends State<LoginView> {
                           ),
                           const SizedBox(height: 10),
                           TextButton(
-                            child: Text(
-                              'Belum punya akun? Register',
-                              style: TextStyle(
-                                  color: Theme.of(context).primaryColor,
-                                  fontWeight: FontWeight.w600),
-                            ),
+                            child:
+                                const Text('Don\'t have an account? Register'),
                             onPressed: () => Navigator.of(context).push(
                                 MaterialPageRoute(
                                     builder: (_) => const RegisterView())),

@@ -103,7 +103,7 @@ class _DetailViewState extends State<DetailView> {
                         style: TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.w900,
-                          color: Colors.indigo[900],
+                          color: Color(0xFFCE5A67),
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -113,7 +113,6 @@ class _DetailViewState extends State<DetailView> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                // Rating (Revisi 3: Bintang kuning dan skor)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -130,9 +129,7 @@ class _DetailViewState extends State<DetailView> {
                 )
               ],
             ),
-            const SizedBox(height: 20),
-            Divider(color: Colors.grey[300]),
-            const SizedBox(height: 12),
+            const SizedBox(height: 40),
             Text('Synopsis',
                 style: TextStyle(
                     fontSize: 18,

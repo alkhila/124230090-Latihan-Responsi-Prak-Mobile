@@ -16,7 +16,6 @@ class HomeView extends StatefulWidget {
 
 class _HomeViewState extends State<HomeView> {
   int _selectedIndex = 0;
-  // FIX: Key unik untuk memaksa FavoritesView rebuild dan memanggil initState() saat ganti tab.
   Key favoritesKey = UniqueKey();
 
   @override
@@ -32,7 +31,6 @@ class _HomeViewState extends State<HomeView> {
     setState(() {
       _selectedIndex = index;
       if (index == 1) {
-        // Jika pindah ke tab Favorites, ubah key untuk force reload
         favoritesKey = UniqueKey();
       }
     });
@@ -43,31 +41,25 @@ class _HomeViewState extends State<HomeView> {
     final titles = ['Top Anime', 'My Favorites', 'Profile'];
     final currentTitle = titles[_selectedIndex];
 
-    // Daftar widget harus diakses di dalam build agar key bisa diupdate
     final List<Widget> currentWidgets = <Widget>[
       const _AnimeListContent(),
-      FavoritesView(key: favoritesKey), // FIX: Menggunakan key yang berubah
+      FavoritesView(key: favoritesKey),
       const ProfileView(),
     ];
 
     return Scaffold(
-      backgroundColor: Colors.grey[50],
       appBar: AppBar(
         title: Text(currentTitle,
-            style: const TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        foregroundColor: Colors.black87,
-        elevation: 1,
-        actions: null,
+            style: TextStyle(
+                fontWeight: FontWeight.w800,
+                color: Theme.of(context).textTheme.titleLarge?.color)),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        elevation: 0,
       ),
-
-      // IndexedStack untuk mempertahankan state tab
       body: IndexedStack(
         index: _selectedIndex,
-        children: currentWidgets, // Menggunakan daftar widget yang dinamis
+        children: currentWidgets,
       ),
-
-      // Bottom Navigation Bar
       bottomNavigationBar: BottomNavigationBar(
         items: const <BottomNavigationBarItem>[
           BottomNavigationBarItem(
@@ -84,8 +76,6 @@ class _HomeViewState extends State<HomeView> {
           ),
         ],
         currentIndex: _selectedIndex,
-        selectedItemColor: Theme.of(context).primaryColor,
-        unselectedItemColor: Colors.grey,
         onTap: _onItemTapped,
         type: BottomNavigationBarType.fixed,
       ),
@@ -93,7 +83,6 @@ class _HomeViewState extends State<HomeView> {
   }
 }
 
-// Konten Daftar Anime (Revisi UI & Quick Favorite)
 class _AnimeListContent extends StatelessWidget {
   const _AnimeListContent({Key? key}) : super(key: key);
 
@@ -112,7 +101,7 @@ class _AnimeListContent extends StatelessWidget {
       return Center(
         child: Text(
           'Error: ${ctrl.error}',
-          style: const TextStyle(color: Colors.red),
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
         ),
       );
     }
@@ -126,7 +115,7 @@ class _AnimeListContent extends StatelessWidget {
           crossAxisCount: size.width < 600 ? 2 : 4,
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
-          childAspectRatio: 0.6, // Memendekkan card
+          childAspectRatio: 0.6,
         ),
         itemCount: ctrl.animes.length,
         itemBuilder: (context, i) {
@@ -138,7 +127,6 @@ class _AnimeListContent extends StatelessWidget {
   }
 }
 
-// Widget Stateful untuk Card Individual (Quick Favorite Logic)
 class _AnimeCard extends StatefulWidget {
   final Anime anime;
   const _AnimeCard({required this.anime});
@@ -150,7 +138,7 @@ class _AnimeCard extends StatefulWidget {
 class _AnimeCardState extends State<_AnimeCard> {
   final FavoritesService _fav = FavoritesService();
   bool isFav = false;
-  bool checking = true; // Variabel loading yang benar
+  bool checking = true;
 
   @override
   void initState() {
@@ -171,7 +159,6 @@ class _AnimeCardState extends State<_AnimeCard> {
   void _toggleFavorite() async {
     if (checking) return;
 
-    // Toggle status locally first for immediate feedback
     setState(() {
       isFav = !isFav;
       checking = true;
@@ -179,7 +166,6 @@ class _AnimeCardState extends State<_AnimeCard> {
 
     await _fav.toggleFavorite(widget.anime.malId);
 
-    // Re-check and update UI and stop loading
     final newStatus = await _fav.isFavorite(widget.anime.malId);
     if (mounted) {
       setState(() {
@@ -196,14 +182,17 @@ class _AnimeCardState extends State<_AnimeCard> {
   @override
   Widget build(BuildContext context) {
     final a = widget.anime;
+    final textTheme = Theme.of(context).textTheme;
+    final primaryColor = Theme.of(context).primaryColor;
+    final darkBgColor = Theme.of(context).scaffoldBackgroundColor;
 
     return GestureDetector(
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => DetailView(anime: a)),
       ),
       child: Card(
-        elevation: 6,
-        shadowColor: Theme.of(context).primaryColor.withOpacity(0.3),
+        elevation: 0.0,
+        shadowColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
@@ -221,7 +210,7 @@ class _AnimeCardState extends State<_AnimeCard> {
                       a.imageUrl,
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Container(
-                        color: Colors.grey[300],
+                        color: Colors.grey[800],
                         child: const Center(
                           child: Icon(Icons.image_not_supported,
                               color: Colors.grey),
@@ -229,24 +218,23 @@ class _AnimeCardState extends State<_AnimeCard> {
                       ),
                     ),
                   ),
-                  // Tombol Favorite di Home Screen
+
+                  // Favorite Button
                   Positioned(
                     top: 8,
                     right: 8,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Colors
-                            .black54, // Background semi-transparan untuk ikon
+                        color: darkBgColor.withOpacity(0.7),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      // PERBAIKAN ERROR: Menggunakan variabel 'checking'
                       child: checking
                           ? SizedBox(
                               width: 32,
                               height: 32,
                               child: Center(
                                 child: CircularProgressIndicator(
-                                  color: Theme.of(context).primaryColor,
+                                  color: primaryColor,
                                   strokeWidth: 2,
                                 ),
                               ),
@@ -256,7 +244,11 @@ class _AnimeCardState extends State<_AnimeCard> {
                                 isFav ? Icons.favorite : Icons.favorite_border,
                                 color: isFav
                                     ? Colors.pinkAccent
-                                    : Colors.white, // Warna ikon
+                                    : Theme.of(context)
+                                        .textTheme
+                                        .bodyLarge
+                                        ?.color
+                                        ?.withOpacity(0.8),
                                 size: 20,
                               ),
                               onPressed: _toggleFavorite,
@@ -270,23 +262,22 @@ class _AnimeCardState extends State<_AnimeCard> {
               ),
             ),
 
-            // Title
+            // Tittle
             Padding(
               padding:
                   const EdgeInsets.only(top: 8, left: 10, right: 10, bottom: 4),
               child: Text(
                 a.title,
-                maxLines: 2,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: textTheme.bodyLarge?.copyWith(
                   fontWeight: FontWeight.w700,
                   fontSize: 15,
-                  color: Colors.indigo[900],
                 ),
               ),
             ),
 
-            // Rating (Di bawah judul)
+            // Rating
             Padding(
               padding: const EdgeInsets.only(left: 10, right: 10, bottom: 8),
               child: Row(
@@ -296,8 +287,7 @@ class _AnimeCardState extends State<_AnimeCard> {
                   const SizedBox(width: 4),
                   Text(
                     a.score.toString(),
-                    style: const TextStyle(
-                      color: Colors.black87,
+                    style: textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w500,
                       fontSize: 13,
                     ),

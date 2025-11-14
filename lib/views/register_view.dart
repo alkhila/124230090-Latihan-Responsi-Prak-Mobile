@@ -11,18 +11,17 @@ class RegisterView extends StatefulWidget {
 
 class _RegisterViewState extends State<RegisterView> {
   final _formKey = GlobalKey<FormState>();
-  // Gunakan Controller untuk mengakses nilai password saat validasi repassword
   final TextEditingController _passwordController = TextEditingController();
 
   String username = '';
   String password = '';
-  String repassword = ''; // Variabel baru untuk confirm password
+  String repassword = '';
   bool loading = false;
   String? msg;
 
   @override
   void dispose() {
-    _passwordController.dispose(); // Wajib dispose controller
+    _passwordController.dispose();
     super.dispose();
   }
 
@@ -30,12 +29,29 @@ class _RegisterViewState extends State<RegisterView> {
   Widget build(BuildContext context) {
     final auth = Provider.of<AuthController>(context, listen: false);
 
-    // UI Mirip LoginView
+    final Color primaryColor = Theme.of(context).primaryColor;
+    final Color darkBgColor = Theme.of(context).scaffoldBackgroundColor;
+    final Color textColor =
+        Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white;
+
+    final InputBorder focusedBorderStyle = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: primaryColor, width: 2),
+    );
+    final InputBorder enabledBorderStyle = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: textColor.withOpacity(0.3), width: 1),
+    );
+    final InputBorder errorBorderStyle = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: Colors.red, width: 2),
+    );
+
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Colors.indigo.withOpacity(0.1), Colors.white],
+            colors: [primaryColor.withOpacity(0.1), darkBgColor],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -51,7 +67,7 @@ class _RegisterViewState extends State<RegisterView> {
                   style: TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.w900,
-                    color: Theme.of(context).primaryColor,
+                    color: primaryColor,
                   ),
                 ),
                 const SizedBox(height: 40),
@@ -66,14 +82,6 @@ class _RegisterViewState extends State<RegisterView> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            'Create Account',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
-                              color: Theme.of(context).primaryColor,
-                            ),
-                          ),
                           const SizedBox(height: 24),
                           if (msg != null)
                             Padding(
@@ -83,33 +91,43 @@ class _RegisterViewState extends State<RegisterView> {
                                       color: Colors.red,
                                       fontWeight: FontWeight.w500)),
                             ),
-                          // Username
                           TextFormField(
+                            style: TextStyle(color: textColor),
                             decoration: InputDecoration(
                               labelText: 'Username',
-                              border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8)),
-                              prefixIcon:
-                                  const Icon(Icons.person_add_alt_1_outlined),
+                              labelStyle:
+                                  TextStyle(color: textColor.withOpacity(0.7)),
+                              prefixIcon: Icon(Icons.person_add_alt_1_outlined,
+                                  color: textColor.withOpacity(0.7)),
                               contentPadding: const EdgeInsets.symmetric(
                                   vertical: 12, horizontal: 16),
+                              border: enabledBorderStyle,
+                              enabledBorder: enabledBorderStyle,
+                              focusedBorder: focusedBorderStyle,
+                              errorBorder: errorBorderStyle,
+                              focusedErrorBorder: errorBorderStyle,
                             ),
                             onSaved: (v) => username = v ?? '',
                             validator: (v) =>
                                 (v == null || v.isEmpty) ? 'required' : null,
                           ),
                           const SizedBox(height: 16),
-                          // Password
                           TextFormField(
-                            controller:
-                                _passwordController, // Digunakan untuk perbandingan
+                            controller: _passwordController,
+                            style: TextStyle(color: textColor),
                             decoration: InputDecoration(
                               labelText: 'Password',
-                              border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8)),
-                              prefixIcon: const Icon(Icons.lock_open_outlined),
+                              labelStyle:
+                                  TextStyle(color: textColor.withOpacity(0.7)),
+                              prefixIcon: Icon(Icons.lock_open_outlined,
+                                  color: textColor.withOpacity(0.7)),
                               contentPadding: const EdgeInsets.symmetric(
                                   vertical: 12, horizontal: 16),
+                              border: enabledBorderStyle,
+                              enabledBorder: enabledBorderStyle,
+                              focusedBorder: focusedBorderStyle,
+                              errorBorder: errorBorderStyle,
+                              focusedErrorBorder: errorBorderStyle,
                             ),
                             obscureText: true,
                             onSaved: (v) => password = v ?? '',
@@ -117,15 +135,21 @@ class _RegisterViewState extends State<RegisterView> {
                                 (v == null || v.isEmpty) ? 'required' : null,
                           ),
                           const SizedBox(height: 16),
-                          // Confirm Password (BARU)
                           TextFormField(
+                            style: TextStyle(color: textColor),
                             decoration: InputDecoration(
                               labelText: 'Confirm Password',
-                              border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8)),
-                              prefixIcon: const Icon(Icons.lock_open_outlined),
+                              labelStyle:
+                                  TextStyle(color: textColor.withOpacity(0.7)),
+                              prefixIcon: Icon(Icons.lock_open_outlined,
+                                  color: textColor.withOpacity(0.7)),
                               contentPadding: const EdgeInsets.symmetric(
                                   vertical: 12, horizontal: 16),
+                              border: enabledBorderStyle,
+                              enabledBorder: enabledBorderStyle,
+                              focusedBorder: focusedBorderStyle,
+                              errorBorder: errorBorderStyle,
+                              focusedErrorBorder: errorBorderStyle,
                             ),
                             obscureText: true,
                             onSaved: (v) => repassword = v ?? '',
@@ -133,7 +157,6 @@ class _RegisterViewState extends State<RegisterView> {
                               if (v == null || v.isEmpty) {
                                 return 'required';
                               }
-                              // Logika Validasi Kecocokan
                               if (v != _passwordController.text) {
                                 return 'Passwords do not match';
                               }
@@ -144,15 +167,6 @@ class _RegisterViewState extends State<RegisterView> {
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Theme.of(context).primaryColor,
-                                foregroundColor: Colors.white,
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 14),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8)),
-                                elevation: 5,
-                              ),
                               child: loading
                                   ? const CircularProgressIndicator(
                                       color: Colors.white, strokeWidth: 2)
@@ -162,8 +176,7 @@ class _RegisterViewState extends State<RegisterView> {
                                           fontWeight: FontWeight.bold)),
                               onPressed: () async {
                                 final f = _formKey.currentState!;
-                                if (!f.validate())
-                                  return; // Validasi akan mencakup kecocokan password
+                                if (!f.validate()) return;
                                 f.save();
 
                                 setState(() {
@@ -171,7 +184,6 @@ class _RegisterViewState extends State<RegisterView> {
                                   msg = null;
                                 });
 
-                                // Panggil register dengan password utama
                                 final ok =
                                     await auth.register(username, password);
 
@@ -194,12 +206,7 @@ class _RegisterViewState extends State<RegisterView> {
                           ),
                           const SizedBox(height: 10),
                           TextButton(
-                            child: Text(
-                              'Sudah punya akun?Login',
-                              style: TextStyle(
-                                  color: Theme.of(context).primaryColor,
-                                  fontWeight: FontWeight.w600),
-                            ),
+                            child: const Text('Already have an account? Login'),
                             onPressed: () => Navigator.of(context).pop(),
                           ),
                         ],

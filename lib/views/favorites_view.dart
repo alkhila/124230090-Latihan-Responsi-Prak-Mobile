@@ -3,7 +3,7 @@ import '../services/favorites_service.dart';
 import '../services/api_service.dart';
 import '../models/anime_model.dart';
 import 'detail_view.dart';
-import '../main.dart'; // Import main.dart untuk routeObserver
+import '../main.dart';
 
 class FavoritesView extends StatefulWidget {
   const FavoritesView({Key? key}) : super(key: key);
@@ -12,14 +12,12 @@ class FavoritesView extends StatefulWidget {
   State<FavoritesView> createState() => _FavoritesViewState();
 }
 
-// Tambahkan mixin RouteAware
 class _FavoritesViewState extends State<FavoritesView> with RouteAware {
   final FavoritesService _fav = FavoritesService();
   final ApiService _api = ApiService();
   List<Anime> favAnimes = [];
   bool loading = true;
 
-  // Variabel untuk menyimpan referensi rute yang sedang aktif
   ModalRoute<dynamic>? _route;
 
   @override
@@ -31,12 +29,9 @@ class _FavoritesViewState extends State<FavoritesView> with RouteAware {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Pastikan kita hanya subscribe sekali
     if (_route == null) {
-      // Mendapatkan rute saat ini
       final ModalRoute<dynamic>? currentRoute = ModalRoute.of(context);
       if (currentRoute != null) {
-        // Melakukan subscribe dan menyimpan referensi rute
         routeObserver.subscribe(this, currentRoute);
         _route = currentRoute;
       }
@@ -45,17 +40,14 @@ class _FavoritesViewState extends State<FavoritesView> with RouteAware {
 
   @override
   void dispose() {
-    // Memastikan kita hanya unsubscribe jika kita berhasil subscribe
     if (_route != null) {
       routeObserver.unsubscribe(this);
     }
     super.dispose();
   }
 
-  // Method ini dipanggil saat rute di atasnya di-pop (kembali dari DetailView)
   @override
   void didPopNext() {
-    // Paksa reload data
     if (mounted) {
       _load();
     }
@@ -65,7 +57,6 @@ class _FavoritesViewState extends State<FavoritesView> with RouteAware {
     if (!mounted) return;
 
     setState(() {
-      // Hanya tampilkan loading jika data belum ada
       if (favAnimes.isEmpty) {
         loading = true;
       }
@@ -83,14 +74,15 @@ class _FavoritesViewState extends State<FavoritesView> with RouteAware {
 
   @override
   Widget build(BuildContext context) {
-    // Halaman ini tidak memiliki AppBar sendiri karena di-nest di HomeView
+    final Color primaryColor = Theme.of(context).primaryColor;
+    final Color lightTextColor =
+        Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white;
+
     return loading
-        ? Center(
-            child: CircularProgressIndicator(
-                color: Theme.of(context).primaryColor))
+        ? Center(child: CircularProgressIndicator(color: primaryColor))
         : RefreshIndicator(
             onRefresh: _load,
-            color: Theme.of(context).primaryColor,
+            color: primaryColor,
             child: favAnimes.isEmpty
                 ? Center(
                     child: Text('No favorites yet 💔',
@@ -114,20 +106,22 @@ class _FavoritesViewState extends State<FavoritesView> with RouteAware {
                               a.imageUrl,
                               width: 60,
                               height: 80,
-                              fit: BoxFit.cover,
+                              fit: BoxFit.contain,
                               errorBuilder: (_, __, ___) => Container(
                                   width: 60,
                                   height: 80,
-                                  color: Colors.grey[300],
-                                  child: const Icon(Icons.image,
-                                      size: 30, color: Colors.grey)),
+                                  color: Colors.grey[800],
+                                  child: Icon(Icons.image,
+                                      size: 30, color: Colors.grey[400])),
                             ),
                           ),
                           title: Text(a.title,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w700, fontSize: 16)),
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 16,
+                                  color: primaryColor)),
                           subtitle: Padding(
                             padding: const EdgeInsets.only(top: 4.0),
                             child: Row(children: [
@@ -135,7 +129,9 @@ class _FavoritesViewState extends State<FavoritesView> with RouteAware {
                                   size: 16, color: Colors.amber),
                               const SizedBox(width: 4),
                               Text(a.score.toString(),
-                                  style: const TextStyle(fontSize: 14)),
+                                  style: TextStyle(
+                                      fontSize: 14,
+                                      color: lightTextColor.withOpacity(0.7))),
                             ]),
                           ),
                           onTap: () => Navigator.of(context).push(
