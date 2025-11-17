@@ -262,7 +262,7 @@ class _AnimeCardState extends State<_AnimeCard> {
               ),
             ),
 
-            // Tittle
+            // Judul
             Padding(
               padding:
                   const EdgeInsets.only(top: 8, left: 10, right: 10, bottom: 4),

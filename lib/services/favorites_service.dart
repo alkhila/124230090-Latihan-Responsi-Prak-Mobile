@@ -2,14 +2,9 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FavoritesService {
-  // Hapus kunci statis lama (static const String _key = 'favorites';)
-
-  // Fungsi helper untuk mendapatkan kunci unik berdasarkan username yang sedang login
   Future<String> _getUserKey() async {
     final prefs = await SharedPreferences.getInstance();
 
-    // Asumsi: 'session_username' sudah disimpan di SharedPreferences oleh AuthController
-    // Ini memastikan data terisolasi per akun
     final username = prefs.getString('session_username') ?? 'guest';
 
     return 'favorites_$username';
@@ -17,7 +12,7 @@ class FavoritesService {
 
   Future<List<int>> getFavorites() async {
     final prefs = await SharedPreferences.getInstance();
-    final key = await _getUserKey(); // Menggunakan kunci dinamis
+    final key = await _getUserKey();
 
     final s = prefs.getString(key);
     if (s == null) return [];
@@ -27,7 +22,7 @@ class FavoritesService {
 
   Future<void> setFavorites(List<int> ids) async {
     final prefs = await SharedPreferences.getInstance();
-    final key = await _getUserKey(); // Menggunakan kunci dinamis
+    final key = await _getUserKey();
 
     await prefs.setString(key, json.encode(ids));
   }
